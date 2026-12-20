@@ -9,7 +9,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
-import me.totalfreedom.api.FreedomAPI;
+import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.config.ConfigEntry;
 import me.totalfreedom.sundries.config.MainConfig;
 import me.totalfreedom.totalfreedommod.FreedomService;
@@ -23,7 +23,7 @@ public class RandomTeleportService extends FreedomService
     private final TeleportService teleports;
     private final Map<UUID, Long> cooldownEnds = new HashMap<>();
 
-    public RandomTeleportService(FreedomAPI plugin, MainConfig config, TeleportService teleports)
+    public RandomTeleportService(FreedomPlugin plugin, MainConfig config, TeleportService teleports)
     {
         super(plugin);
         this.config = config;

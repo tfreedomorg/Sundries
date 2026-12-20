@@ -7,7 +7,7 @@ import java.sql.SQLException;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
-import me.totalfreedom.api.FreedomAPI;
+import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.util.FLog;
 import me.totalfreedom.totalfreedommod.FreedomService;
 
@@ -19,7 +19,7 @@ public class SundriesDatabase extends FreedomService
 
     private HikariDataSource dataSource;
 
-    public SundriesDatabase(FreedomAPI plugin, File dataFolder)
+    public SundriesDatabase(FreedomPlugin plugin, File dataFolder)
     {
         super(plugin);
         this.dataFolder = dataFolder;

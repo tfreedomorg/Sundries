@@ -8,7 +8,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import me.totalfreedom.api.cmd.SourceType;
 import me.totalfreedom.api.cmd.annotation.*;
-import me.totalfreedom.totalfreedommod.player.PlayerData;
+import me.totalfreedom.api.player.IPlayerData;
 
 @Command(name = "delhome", description = "Delete one of your homes.", usage = "/delhome <name> | /delhome <player> <name>", aliases = {"remhome", "rmhome"})
 @Permission(permission = "tfm.player.delhome", source = SourceType.ONLY_IN_GAME)
@@ -41,7 +41,7 @@ public class Command_delhome extends HomeCommand
                 "<success>Deleted <highlight><owner></highlight>'s home <highlight><home></highlight>."));
     }
 
-    private void deleteHome(Player sender, PlayerData owner, String home, String message)
+    private void deleteHome(Player sender, IPlayerData owner, String home, String message)
     {
         homes().deleteHome(owner.getUuid(), home, deleted ->
         {

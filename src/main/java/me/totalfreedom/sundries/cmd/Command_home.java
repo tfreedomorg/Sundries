@@ -13,7 +13,7 @@ import me.totalfreedom.api.cmd.annotation.*;
 import me.totalfreedom.sundries.home.Home;
 import me.totalfreedom.sundries.teleport.StoredLocation;
 import me.totalfreedom.sundries.teleport.TeleportService;
-import me.totalfreedom.totalfreedommod.player.PlayerData;
+import me.totalfreedom.api.player.IPlayerData;
 
 @Command(name = "home", description = "Teleport to one of your homes.", usage = "/home [name] | /home <player> <name>")
 @Permission(permission = "tfm.player.home", source = SourceType.ONLY_IN_GAME)
@@ -58,7 +58,7 @@ public class Command_home extends HomeCommand
                 "<success>Teleported to <highlight><owner></highlight>'s home <highlight><home></highlight>."));
     }
 
-    private void teleportHome(Player sender, PlayerData owner, String home, boolean ignoreSafety, String message)
+    private void teleportHome(Player sender, IPlayerData owner, String home, boolean ignoreSafety, String message)
     {
         homes().findHome(owner.getUuid(), home, found ->
         {

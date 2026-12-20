@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import me.totalfreedom.api.FreedomAPI;
+import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.config.ConfigEntry;
 import me.totalfreedom.sundries.config.MainConfig;
 import me.totalfreedom.totalfreedommod.FreedomService;
@@ -17,7 +17,7 @@ public class TeleportRequestService extends FreedomService
     private final MainConfig config;
     private final Map<UUID, Map<UUID, TeleportRequest>> pendingByReceiver = new HashMap<>();
 
-    public TeleportRequestService(FreedomAPI plugin, MainConfig config)
+    public TeleportRequestService(FreedomPlugin plugin, MainConfig config)
     {
         super(plugin);
         this.config = config;

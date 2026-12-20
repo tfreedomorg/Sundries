@@ -3,8 +3,8 @@ package me.totalfreedom.sundries;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import me.totalfreedom.api.BuildInfo;
-import me.totalfreedom.api.PluginProvider;
-import me.totalfreedom.api.framework.IServiceManager;
+import me.totalfreedom.totalfreedommod.PluginProvider;
+import me.totalfreedom.totalfreedommod.framework.ServiceManager;
 import me.totalfreedom.sundries.config.MainConfig;
 import me.totalfreedom.sundries.util.FLog;
 
@@ -32,7 +32,7 @@ public class Sundries extends JavaPlugin
             aggregate.disable();
     }
 
-    public IServiceManager services()
+    public ServiceManager services()
     {
         return aggregate.services();
     }

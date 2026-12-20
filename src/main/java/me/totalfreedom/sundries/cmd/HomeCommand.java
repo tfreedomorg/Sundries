@@ -3,7 +3,7 @@ package me.totalfreedom.sundries.cmd;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import me.totalfreedom.totalfreedommod.player.PlayerData;
+import me.totalfreedom.api.player.IPlayerData;
 
 import org.bukkit.entity.Player;
 
@@ -51,12 +51,12 @@ public abstract class HomeCommand extends SundriesCommand
     /**
      * @return The player with that name, or empty if there isn't one and {@code sender} was told.
      */
-    protected Optional<PlayerData> findPlayer(Player sender, String name)
+    protected Optional<IPlayerData> findPlayer(Player sender, String name)
     {
-        final Optional<PlayerData> data = Optional.ofNullable(plugin().players().getData(name));
+        final Optional<IPlayerData> data = Optional.ofNullable(plugin().players().getData(name));
 
         if (data.isEmpty())
-            sender.sendMessage(PLAYER_NOT_FOUND);
+            msg(sender, PLAYER_NOT_FOUND);
 
         return data;
     }

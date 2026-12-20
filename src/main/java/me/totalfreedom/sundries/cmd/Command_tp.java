@@ -30,7 +30,7 @@ public class Command_tp extends SundriesCommand
     {
         if (!plugin().vanish().canSee(sender, target))
         {
-            sender.sendMessage(PLAYER_NOT_FOUND);
+            msg(sender, PLAYER_NOT_FOUND);
             return;
         }
 

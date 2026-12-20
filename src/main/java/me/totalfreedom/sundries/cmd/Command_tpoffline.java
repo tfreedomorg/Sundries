@@ -11,7 +11,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import me.totalfreedom.api.cmd.SourceType;
 import me.totalfreedom.api.cmd.annotation.*;
 import me.totalfreedom.sundries.teleport.TeleportService;
-import me.totalfreedom.totalfreedommod.player.PlayerData;
+import me.totalfreedom.api.player.IPlayerData;
 
 @Command(name = "tpoffline", description = "Teleport to where a player last logged out.", usage = "/tpoffline <player>", aliases = {"otp", "offlinetp", "tpoff"})
 @Permission(permission = "tfm.admin.tpoffline", source = SourceType.ONLY_IN_GAME)
@@ -33,11 +33,11 @@ public class Command_tpoffline extends SundriesCommand
             return;
         }
 
-        final Optional<PlayerData> data = Optional.ofNullable(plugin().players().getData(target));
+        final Optional<IPlayerData> data = Optional.ofNullable(plugin().players().getData(target));
 
         if (data.isEmpty())
         {
-            sender.sendMessage(PLAYER_NOT_FOUND);
+            msg(sender, PLAYER_NOT_FOUND);
             return;
         }
 

@@ -73,7 +73,7 @@ public class Command_gamemode extends GamemodeCommand
         final Player target = server().getPlayerExact(targetName);
         if (target == null)
         {
-            sender.sendMessage(PLAYER_NOT_FOUND);
+            msg(sender, PLAYER_NOT_FOUND);
             return;
         }
 

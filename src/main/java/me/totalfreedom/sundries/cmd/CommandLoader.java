@@ -1,12 +1,12 @@
 package me.totalfreedom.sundries.cmd;
 
-import me.totalfreedom.api.FreedomAPI;
+import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.util.FLog;
 import me.totalfreedom.totalfreedommod.FreedomService;
 
 public class CommandLoader extends FreedomService
 {
-    public CommandLoader(FreedomAPI plugin)
+    public CommandLoader(FreedomPlugin plugin)
     {
         super(plugin);
     }

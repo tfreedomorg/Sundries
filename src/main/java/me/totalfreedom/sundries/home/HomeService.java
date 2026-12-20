@@ -9,7 +9,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import me.totalfreedom.api.FreedomAPI;
+import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.config.ConfigEntry;
 import me.totalfreedom.sundries.config.MainConfig;
 import me.totalfreedom.sundries.sql.SundriesDatabase;
@@ -29,7 +29,7 @@ public class HomeService extends FreedomService
     private final PersistenceQueue writes = new PersistenceQueue("home");
     private final Map<UUID, Map<String, Home>> homes = new HashMap<>();
 
-    public HomeService(FreedomAPI plugin, MainConfig config, SundriesDatabase database)
+    public HomeService(FreedomPlugin plugin, MainConfig config, SundriesDatabase database)
     {
         super(plugin);
         this.config = config;

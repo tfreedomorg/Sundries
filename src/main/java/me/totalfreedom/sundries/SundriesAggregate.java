@@ -4,8 +4,7 @@ import java.io.InputStream;
 import java.util.Properties;
 
 import me.totalfreedom.api.BuildInfo;
-import me.totalfreedom.api.FreedomAPI;
-import me.totalfreedom.api.framework.IServiceManager;
+import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.cmd.CommandLoader;
 import me.totalfreedom.sundries.config.MainConfig;
 import me.totalfreedom.sundries.home.HomeService;
@@ -25,7 +24,7 @@ public class SundriesAggregate
     private BuildInfo buildInfo;
     private MainConfig config;
 
-    public SundriesAggregate(Sundries plugin, FreedomAPI api)
+    public SundriesAggregate(Sundries plugin, FreedomPlugin api)
     {
         this.plugin = plugin;
         this.services = new ServiceManager(api);
@@ -55,7 +54,7 @@ public class SundriesAggregate
         services.stop();
     }
 
-    public IServiceManager services()
+    public ServiceManager services()
     {
         return services;
     }

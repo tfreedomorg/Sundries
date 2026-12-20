@@ -19,7 +19,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 
-import me.totalfreedom.api.FreedomAPI;
+import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.config.ConfigEntry;
 import me.totalfreedom.sundries.config.MainConfig;
 import me.totalfreedom.sundries.sql.SundriesDatabase;
@@ -47,7 +47,7 @@ public class TeleportService extends FreedomService
     private final Map<UUID, Long> invulnerableUntil = new HashMap<>();
     private final Map<UUID, StoredLocation> lastLocations = new HashMap<>();
 
-    public TeleportService(FreedomAPI plugin, MainConfig config, SundriesDatabase database)
+    public TeleportService(FreedomPlugin plugin, MainConfig config, SundriesDatabase database)
     {
         super(plugin);
         this.config = config;

@@ -5,7 +5,7 @@ import java.util.*;
 
 import org.bukkit.Location;
 
-import me.totalfreedom.api.FreedomAPI;
+import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.sql.SundriesDatabase;
 import me.totalfreedom.sundries.teleport.StoredLocation;
 import me.totalfreedom.sundries.util.FLog;
@@ -22,7 +22,7 @@ public class WarpService extends FreedomService
     private final PersistenceQueue writes = new PersistenceQueue("warp");
     private final Map<String, Warp> warps = new HashMap<>();
 
-    public WarpService(FreedomAPI plugin, SundriesDatabase database)
+    public WarpService(FreedomPlugin plugin, SundriesDatabase database)
     {
         super(plugin);
         this.repository = new WarpRepository(database);
