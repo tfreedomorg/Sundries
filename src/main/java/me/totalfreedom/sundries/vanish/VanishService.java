@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.server.ServerListPingEvent;
@@ -245,6 +246,22 @@ public class VanishService extends FreedomService implements IVanishService
         vanishedOnline.remove(player.getUniqueId());
     }
 
+    /**
+     * Keeps a vanished admin's advancement out of public chat, and shows it to admins instead.
+     */
+    @EventHandler
+    public void onPlayerAdvancementDone(PlayerAdvancementDoneEvent event)
+    {
+        Optional.ofNullable(event.message())
+                .filter(message -> isVanished(event.getPlayer()))
+                .ifPresent(message ->
+                {
+                    event.message(null);
+                    final Component tagged = Component.textOfChildren(vanishedTag, message);
+                    onlineByAdmin().get(true).forEach(admin -> admin.sendMessage(tagged));
+                });
+    }
+
     private void restore(Player player)
     {
         if (!silentByName.containsKey(nameKey(player)) || !plugin.ranks().isAdmin(player))
@@ -255,10 +272,16 @@ public class VanishService extends FreedomService implements IVanishService
     }
 
     /**
-     * Shows or hides {@code subject} on every other online player's client.
+     * Shows or hides {@code subject} on every other online player's client, and sets whether they
+     * count for sleeping, mob spawning, and collisions.
      */
     private void applyVisibility(Player subject)
     {
+        final boolean vanished = isVanished(subject);
+        subject.setSleepingIgnored(vanished);
+        subject.setAffectsSpawning(!vanished);
+        subject.setCollidable(!vanished);
+
         server.getOnlinePlayers()
               .stream()
               .filter(viewer -> !viewer.equals(subject))
