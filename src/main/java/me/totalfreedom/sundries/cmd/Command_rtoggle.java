@@ -12,8 +12,8 @@ public class Command_rtoggle extends MessageCommand
     @Callback
     public void toggleReply(Player sender)
     {
-        final boolean enabled = !isReplyToLastRecipient(sender.getUniqueId());
-        setReplyToLastRecipient(sender.getUniqueId(), enabled);
+        final boolean enabled = !messages().isReplyToLastRecipient(sender.getUniqueId());
+        messages().setReplyToLastRecipient(sender.getUniqueId(), enabled);
 
         success(sender, enabled
                 ? "<success>Replies will now target the <highlight>last recipient</highlight>."

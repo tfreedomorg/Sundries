@@ -8,13 +8,11 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import me.totalfreedom.sundries.message.MessageService;
+
 public abstract class MessageCommand extends SundriesCommand
 {
     private static final UUID CONSOLE_UUID = new UUID(0L, 0L);
-    private static final Map<UUID, UUID> LAST_SENT_TO = new HashMap<>();
-    private static final Map<UUID, UUID> LAST_RECEIVED_FROM = new HashMap<>();
-    private static final Set<UUID> REPLY_TO_LAST_RECIPIENT = new HashSet<>();
-    private static final Set<UUID> messagesDisabled = new HashSet<>();
 
     /**
      * Returns the messaging identifier for a player or the console.
@@ -29,42 +27,9 @@ public abstract class MessageCommand extends SundriesCommand
                 : CONSOLE_UUID;
     }
 
-    protected boolean isReplyToLastRecipient(UUID uuid)
+    protected final MessageService messages()
     {
-        return REPLY_TO_LAST_RECIPIENT.contains(uuid);
-    }
-
-    protected void setReplyToLastRecipient(UUID uuid, boolean enabled)
-    {
-        if (enabled)
-            REPLY_TO_LAST_RECIPIENT.add(uuid);
-        else
-            REPLY_TO_LAST_RECIPIENT.remove(uuid);
-    }
-
-    /**
-     * Checks whether a player can receive private messages.
-     *
-     * @param uuid The UUID of the player.
-     * @return Whether private messages are enabled.
-     */
-    protected boolean isMessagesEnabled(UUID uuid)
-    {
-        return !messagesDisabled.contains(uuid);
-    }
-
-    /**
-     * Enables or disables incoming private messages for a player.
-     *
-     * @param uuid The UUID of the player.
-     * @param enabled Whether private messages should be enabled.
-     */
-    protected void setMessagesEnabled(UUID uuid, boolean enabled)
-    {
-        if (enabled)
-            messagesDisabled.remove(uuid);
-        else
-            messagesDisabled.add(uuid);
+        return services().require(MessageService.class);
     }
 
     /**
@@ -89,7 +54,7 @@ public abstract class MessageCommand extends SundriesCommand
             return;
         }
 
-        if (target instanceof Player recipient && !isMessagesEnabled(recipient.getUniqueId()))
+        if (target instanceof Player recipient && !messages().isMessagesEnabled(recipient.getUniqueId()))
         {
             msg(sender, "<red><target> has private messages disabled.",
                     playerName("target", recipient));
@@ -104,8 +69,7 @@ public abstract class MessageCommand extends SundriesCommand
                 senderName("sender", sender),
                 Placeholder.unparsed("message", message));
 
-        LAST_SENT_TO.put(messageId(sender), messageId(target));
-        LAST_RECEIVED_FROM.put(messageId(target), messageId(sender));
+        messages().recordMessage(messageId(sender), messageId(target));
     }
 
     /**
@@ -118,13 +82,10 @@ public abstract class MessageCommand extends SundriesCommand
     protected void replyToMessage(CommandSender sender, String message)
     {
         final UUID uuid = messageId(sender);
-        final boolean lastRecipient = isReplyToLastRecipient(uuid);
+        final boolean lastRecipient = messages().isReplyToLastRecipient(uuid);
+        final Optional<UUID> targetUuid = messages().getReplyTarget(uuid);
 
-        final UUID targetUuid = lastRecipient
-                ? LAST_SENT_TO.get(uuid)
-                : LAST_RECEIVED_FROM.get(uuid);
-
-        if (targetUuid == null)
+        if (targetUuid.isEmpty())
         {
             msg(sender, lastRecipient
                     ? "<red>You haven't sent a private message to anyone yet."
@@ -132,9 +93,9 @@ public abstract class MessageCommand extends SundriesCommand
             return;
         }
 
-        final CommandSender target = targetUuid.equals(CONSOLE_UUID)
+        final CommandSender target = targetUuid.get().equals(CONSOLE_UUID)
                 ? server().getConsoleSender()
-                : server().getPlayer(targetUuid);
+                : server().getPlayer(targetUuid.get());
 
         if (target == null)
         {

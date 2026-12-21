@@ -8,6 +8,7 @@ import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.cmd.CommandLoader;
 import me.totalfreedom.sundries.config.MainConfig;
 import me.totalfreedom.sundries.home.HomeService;
+import me.totalfreedom.sundries.message.MessageService;
 import me.totalfreedom.sundries.teleport.RandomTeleportService;
 import me.totalfreedom.sundries.sql.SundriesDatabase;
 import me.totalfreedom.sundries.teleport.TeleportService;
@@ -44,6 +45,7 @@ public class SundriesAggregate
         services.register(TeleportRequestService.class, api -> new TeleportRequestService(api, config));
         services.register(HomeService.class, api -> new HomeService(api, config, database));
         services.register(WarpService.class, api -> new WarpService(api, database));
+        services.register(MessageService.class, api -> new MessageService(api, database));
         services.register(CommandLoader.class, CommandLoader::new);
 
         services.start();

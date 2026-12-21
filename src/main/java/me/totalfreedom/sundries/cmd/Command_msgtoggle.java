@@ -18,7 +18,7 @@ public class Command_msgtoggle extends MessageCommand
     @Completer(value = "", position = 0)
     public List<String> completePlayer(CommandSender sender, String partial)
     {
-        if (!plugin().ranks().hasPermission(sender, "tfm.admin.msgtoggle.others")) 
+        if (!plugin().ranks().hasPermission(sender, "tfm.admin.msgtoggle.others"))
             return List.of();
 
         return visibleNames(sender, partial);
@@ -39,8 +39,8 @@ public class Command_msgtoggle extends MessageCommand
 
     private void toggle(Player sender, Player target)
     {
-        final boolean enabled = !isMessagesEnabled(target.getUniqueId());
-        setMessagesEnabled(target.getUniqueId(), enabled);
+        final boolean enabled = !messages().isMessagesEnabled(target.getUniqueId());
+        messages().setMessagesEnabled(target.getUniqueId(), enabled);
 
         final String message = target.equals(sender)
                 ? "<success>Private messages <highlight><state></highlight>."
