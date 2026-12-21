@@ -3,7 +3,10 @@ package me.totalfreedom.sundries;
 import java.io.InputStream;
 import java.util.Properties;
 
+import org.bukkit.plugin.ServicePriority;
+
 import me.totalfreedom.api.BuildInfo;
+import me.totalfreedom.api.vanish.IVanishService;
 import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.sundries.cmd.CommandLoader;
 import me.totalfreedom.sundries.config.MainConfig;
@@ -14,6 +17,7 @@ import me.totalfreedom.sundries.sql.SundriesDatabase;
 import me.totalfreedom.sundries.teleport.TeleportService;
 import me.totalfreedom.sundries.teleport.TeleportRequestService;
 import me.totalfreedom.sundries.util.FLog;
+import me.totalfreedom.sundries.vanish.VanishService;
 import me.totalfreedom.sundries.warp.WarpService;
 import me.totalfreedom.totalfreedommod.framework.ServiceManager;
 
@@ -46,9 +50,11 @@ public class SundriesAggregate
         services.register(HomeService.class, api -> new HomeService(api, config, database));
         services.register(WarpService.class, api -> new WarpService(api, database));
         services.register(MessageService.class, api -> new MessageService(api, database));
+        final VanishService vanish = services.register(VanishService.class, api -> new VanishService(api, database));
         services.register(CommandLoader.class, CommandLoader::new);
 
         services.start();
+        plugin.getServer().getServicesManager().register(IVanishService.class, vanish, plugin, ServicePriority.Normal);
     }
 
     public void disable()
