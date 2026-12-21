@@ -33,8 +33,8 @@ warps:
 
 vanish:
   # MiniMessage. Put in front of a vanished admin's name in the tab list, which only admins may see.
-  tab_tag: '<gray>[V] '
-  silent_tab_tag: '<gray>[S] '
+  tab_tag: '<highlight>[V] '
+  silent_tab_tag: '<highlight>[S] '
   # Shown above the hotbar while vanished, re-sent every action_bar_interval_ticks (20 = 1 second).
   action_bar: '<success>You are vanished <highlight>[V]'
   silent_action_bar: '<success>You are vanished <highlight>[S]'
