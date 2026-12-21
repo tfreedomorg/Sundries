@@ -50,7 +50,7 @@ public class SundriesAggregate
         services.register(HomeService.class, api -> new HomeService(api, config, database));
         services.register(WarpService.class, api -> new WarpService(api, database));
         services.register(MessageService.class, api -> new MessageService(api, database));
-        final VanishService vanish = services.register(VanishService.class, api -> new VanishService(api, database));
+        final VanishService vanish = services.register(VanishService.class, api -> new VanishService(api, config, database));
         services.register(CommandLoader.class, CommandLoader::new);
 
         services.start();

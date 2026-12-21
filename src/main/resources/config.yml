@@ -30,3 +30,15 @@ homes:
 
 warps:
   max_per_player: 5
+
+vanish:
+  # MiniMessage. Put in front of a vanished admin's name in the tab list, which only admins may see.
+  tab_tag: '<gray>[V] '
+  silent_tab_tag: '<gray>[S] '
+  # Shown above the hotbar while vanished, re-sent every action_bar_interval_ticks (20 = 1 second).
+  action_bar: '<success>You are vanished <highlight>[V]'
+  silent_action_bar: '<success>You are vanished <highlight>[S]'
+  action_bar_interval_ticks: 40
+  # Put in front of the join and quit messages admins see for a vanished admin.
+  fake_tag: '<success>[fake] '
+  vanished_tag: '<success>[vanished] '

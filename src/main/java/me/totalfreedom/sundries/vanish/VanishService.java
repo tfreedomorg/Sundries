@@ -11,20 +11,23 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.server.ServerListPingEvent;
+import org.bukkit.scheduler.BukkitTask;
 
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import reactor.core.publisher.Mono;
 
 import me.totalfreedom.api.vanish.IVanishService;
+import me.totalfreedom.sundries.config.ConfigEntry;
+import me.totalfreedom.sundries.config.MainConfig;
 import me.totalfreedom.sundries.sql.SundriesDatabase;
 import me.totalfreedom.sundries.util.FLog;
 import me.totalfreedom.totalfreedommod.FreedomPlugin;
 import me.totalfreedom.totalfreedommod.FreedomService;
 import me.totalfreedom.totalfreedommod.sql.PersistenceQueue;
+import me.totalfreedom.totalfreedommod.tablist.TabList;
 
 /**
  * Who is vanished, and what follows from it for everyone else's client.
@@ -36,9 +39,8 @@ import me.totalfreedom.totalfreedommod.sql.PersistenceQueue;
 public class VanishService extends FreedomService implements IVanishService
 {
     private static final long SAVE_TIMEOUT_MILLIS = 5000L;
-    private static final Component FAKE_TAG = Component.text("[fake] ", NamedTextColor.GRAY);
-    private static final Component VANISHED_TAG = Component.text("[vanished] ", NamedTextColor.GRAY);
 
+    private final MainConfig config;
     private final VanishRepository repository;
     private final PersistenceQueue writes = new PersistenceQueue("vanish");
     // Everyone vanished, online or not, by lowercased name, to whether they vanished silently
@@ -46,15 +48,31 @@ public class VanishService extends FreedomService implements IVanishService
     // The online players vanish currently applies to
     private final Set<UUID> vanishedOnline = new HashSet<>();
 
-    public VanishService(FreedomPlugin plugin, SundriesDatabase database)
+    private Component fakeTag = Component.empty();
+    private Component vanishedTag = Component.empty();
+    private Component tabTag = Component.empty();
+    private Component silentTabTag = Component.empty();
+    private Component actionBar = Component.empty();
+    private Component silentActionBar = Component.empty();
+    private BukkitTask actionBarTask;
+
+    public VanishService(FreedomPlugin plugin, MainConfig config, SundriesDatabase database)
     {
         super(plugin);
+        this.config = config;
         this.repository = new VanishRepository(database);
     }
 
     @Override
     public void onStart()
     {
+        fakeTag = config.getComponent(ConfigEntry.VANISH_FAKE_TAG);
+        vanishedTag = config.getComponent(ConfigEntry.VANISH_VANISHED_TAG);
+        tabTag = config.getComponent(ConfigEntry.VANISH_TAB_TAG);
+        silentTabTag = config.getComponent(ConfigEntry.VANISH_SILENT_TAB_TAG);
+        actionBar = config.getComponent(ConfigEntry.VANISH_ACTION_BAR);
+        silentActionBar = config.getComponent(ConfigEntry.VANISH_SILENT_ACTION_BAR);
+
         try
         {
             repository.createTable();
@@ -67,6 +85,9 @@ public class VanishService extends FreedomService implements IVanishService
         }
         // Only matters on a reload, since stopping forgot who is vanished online
         server.getOnlinePlayers().forEach(this::restore);
+
+        final long interval = Math.max(1, config.getInteger(ConfigEntry.VANISH_ACTION_BAR_INTERVAL_TICKS));
+        actionBarTask = server.getScheduler().runTaskTimer(plugin, this::sendActionBars, interval, interval);
     }
 
     /**
@@ -77,6 +98,8 @@ public class VanishService extends FreedomService implements IVanishService
     public void onStop()
     {
         writes.await(SAVE_TIMEOUT_MILLIS);
+        if (actionBarTask != null)
+            actionBarTask.cancel();
         silentByName.clear();
         vanishedOnline.clear();
     }
@@ -121,6 +144,8 @@ public class VanishService extends FreedomService implements IVanishService
         vanishedOnline.add(player.getUniqueId());
         applyVisibility(player);
         save(repository.save(nameKey(player), silent), player);
+        player.sendActionBar(silent ? silentActionBar : actionBar);
+        refreshTabList(player);
     }
 
     public void unvanish(Player player)
@@ -129,6 +154,8 @@ public class VanishService extends FreedomService implements IVanishService
         vanishedOnline.remove(player.getUniqueId());
         applyVisibility(player);
         save(repository.delete(nameKey(player)), player);
+        player.sendActionBar(Component.empty());
+        refreshTabList(player);
     }
 
     /**
@@ -139,7 +166,7 @@ public class VanishService extends FreedomService implements IVanishService
     {
         final Map<Boolean, List<Player>> byAdmin = onlineByAdmin();
         plugin.joinLeaveMessages().announceQuit(player, byAdmin.get(false), Component.empty());
-        plugin.joinLeaveMessages().announceQuit(player, byAdmin.get(true), FAKE_TAG);
+        plugin.joinLeaveMessages().announceQuit(player, byAdmin.get(true), fakeTag);
         plugin.joinLeaveMessages().relayQuitToDiscord(player);
     }
 
@@ -150,8 +177,17 @@ public class VanishService extends FreedomService implements IVanishService
     {
         final Map<Boolean, List<Player>> byAdmin = onlineByAdmin();
         plugin.joinLeaveMessages().announceJoin(player, byAdmin.get(false), Component.empty());
-        plugin.joinLeaveMessages().announceJoin(player, byAdmin.get(true), FAKE_TAG);
+        plugin.joinLeaveMessages().announceJoin(player, byAdmin.get(true), fakeTag);
         plugin.joinLeaveMessages().relayJoinToDiscord(player);
+    }
+
+    @Override
+    public Component tabListTag(Player player)
+    {
+        if (!isVanished(player))
+            return Component.empty();
+
+        return isSilent(player) ? silentTabTag : tabTag;
     }
 
     /**
@@ -191,7 +227,7 @@ public class VanishService extends FreedomService implements IVanishService
     public void onPlayerJoinAnnounce(PlayerJoinEvent event)
     {
         if (isVanished(event.getPlayer()))
-            plugin.joinLeaveMessages().announceJoin(event.getPlayer(), onlineByAdmin().get(true), VANISHED_TAG);
+            plugin.joinLeaveMessages().announceJoin(event.getPlayer(), onlineByAdmin().get(true), vanishedTag);
     }
 
     /**
@@ -204,7 +240,7 @@ public class VanishService extends FreedomService implements IVanishService
         final Player player = event.getPlayer();
 
         if (isVanished(player))
-            plugin.joinLeaveMessages().announceQuit(player, onlineByAdmin().get(true), VANISHED_TAG);
+            plugin.joinLeaveMessages().announceQuit(player, onlineByAdmin().get(true), vanishedTag);
 
         vanishedOnline.remove(player.getUniqueId());
     }
@@ -244,6 +280,19 @@ public class VanishService extends FreedomService implements IVanishService
                      .stream()
                      .map(Player.class::cast)
                      .collect(Collectors.partitioningBy(plugin.ranks()::isAdmin));
+    }
+
+    private void refreshTabList(Player player)
+    {
+        plugin.services().get(TabList.class).ifPresent(tabList -> tabList.refresh(player));
+    }
+
+    private void sendActionBars()
+    {
+        vanishedOnline.stream()
+                      .map(server::getPlayer)
+                      .filter(Objects::nonNull)
+                      .forEach(player -> player.sendActionBar(isSilent(player) ? silentActionBar : actionBar));
     }
 
     private void save(Mono<Void> write, Player player)

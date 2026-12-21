@@ -1,10 +1,13 @@
 package me.totalfreedom.sundries.config;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.bukkit.plugin.java.JavaPlugin;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
@@ -52,6 +55,23 @@ public class MainConfig
     public List<String> getStringList(ConfigEntry entry)
     {
         return plugin.getConfig().getStringList(entry.getPath());
+    }
+
+    /**
+     * @return The text at {@code entry}, falling back to the default in the jar, or empty if neither has it.
+     */
+    public String getString(ConfigEntry entry)
+    {
+        return Optional.ofNullable(plugin.getConfig().getString(entry.getPath())).orElse("");
+    }
+
+    /**
+     * Parses the MiniMessage at {@code entry}, with the {@code <success>} and {@code <highlight>}
+     * tags visible. Only for text from the server's own config, never player input.
+     */
+    public Component getComponent(ConfigEntry entry)
+    {
+        return MiniMessage.miniMessage().deserialize(getString(entry), messageColors);
     }
 
     private TextColor getColor(ConfigEntry entry)
