@@ -2,6 +2,7 @@ package me.totalfreedom.sundries.vanish;
 
 import java.sql.SQLException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -12,6 +13,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.server.ServerListPingEvent;
 
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import reactor.core.publisher.Mono;
 
@@ -32,6 +36,8 @@ import me.totalfreedom.totalfreedommod.sql.PersistenceQueue;
 public class VanishService extends FreedomService implements IVanishService
 {
     private static final long SAVE_TIMEOUT_MILLIS = 5000L;
+    private static final Component FAKE_TAG = Component.text("[fake] ", NamedTextColor.GRAY);
+    private static final Component VANISHED_TAG = Component.text("[vanished] ", NamedTextColor.GRAY);
 
     private final VanishRepository repository;
     private final PersistenceQueue writes = new PersistenceQueue("vanish");
@@ -126,6 +132,29 @@ public class VanishService extends FreedomService implements IVanishService
     }
 
     /**
+     * Shows non-admins {@code player}'s quit message as if they really left, admins the same
+     * tagged as fake, and Discord the real-looking one.
+     */
+    public void announceFakeQuit(Player player)
+    {
+        final Map<Boolean, List<Player>> byAdmin = onlineByAdmin();
+        plugin.joinLeaveMessages().announceQuit(player, byAdmin.get(false), Component.empty());
+        plugin.joinLeaveMessages().announceQuit(player, byAdmin.get(true), FAKE_TAG);
+        plugin.joinLeaveMessages().relayQuitToDiscord(player);
+    }
+
+    /**
+     * The join counterpart of {@link #announceFakeQuit}, login message included.
+     */
+    public void announceFakeJoin(Player player)
+    {
+        final Map<Boolean, List<Player>> byAdmin = onlineByAdmin();
+        plugin.joinLeaveMessages().announceJoin(player, byAdmin.get(false), Component.empty());
+        plugin.joinLeaveMessages().announceJoin(player, byAdmin.get(true), FAKE_TAG);
+        plugin.joinLeaveMessages().relayJoinToDiscord(player);
+    }
+
+    /**
      * Paper always fires the Paper subtype, which is the only one that can change the count.
      */
     @Override
@@ -156,13 +185,28 @@ public class VanishService extends FreedomService implements IVanishService
     }
 
     /**
+     * MONITOR, so admins hear about a vanished relog after TFM's own join handlers have run.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerJoinAnnounce(PlayerJoinEvent event)
+    {
+        if (isVanished(event.getPlayer()))
+            plugin.joinLeaveMessages().announceJoin(event.getPlayer(), onlineByAdmin().get(true), VANISHED_TAG);
+    }
+
+    /**
      * MONITOR, and registered after TFM's services, so TFM's quit handlers still see the player
      * as vanished. Their stored row stays, which is what carries vanish across a relog.
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event)
     {
-        vanishedOnline.remove(event.getPlayer().getUniqueId());
+        final Player player = event.getPlayer();
+
+        if (isVanished(player))
+            plugin.joinLeaveMessages().announceQuit(player, onlineByAdmin().get(true), VANISHED_TAG);
+
+        vanishedOnline.remove(player.getUniqueId());
     }
 
     private void restore(Player player)
@@ -189,6 +233,17 @@ public class VanishService extends FreedomService implements IVanishService
                   else
                       viewer.hidePlayer(plugin, subject);
               });
+    }
+
+    /**
+     * Everyone online, split into admins ({@code true}) and everyone else ({@code false}).
+     */
+    private Map<Boolean, List<Player>> onlineByAdmin()
+    {
+        return server.getOnlinePlayers()
+                     .stream()
+                     .map(Player.class::cast)
+                     .collect(Collectors.partitioningBy(plugin.ranks()::isAdmin));
     }
 
     private void save(Mono<Void> write, Player player)
