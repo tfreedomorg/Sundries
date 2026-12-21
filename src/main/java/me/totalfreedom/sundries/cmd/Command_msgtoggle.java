@@ -5,6 +5,7 @@ import java.util.List;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Formatter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import me.totalfreedom.api.cmd.SourceType;
@@ -17,7 +18,7 @@ public class Command_msgtoggle extends MessageCommand
     @Completer(value = "", position = 0)
     public List<String> completePlayer(CommandSender sender, String partial)
     {
-        if (!sender.hasPermission("tfm.admin.msgtoggle.others"))
+        if (!plugin().ranks().hasPermission(sender, "tfm.admin.msgtoggle.others")) 
             return List.of();
 
         return visibleNames(sender, partial);
@@ -50,8 +51,10 @@ public class Command_msgtoggle extends MessageCommand
                 playerName("target", target));
 
         if (!target.equals(sender))
-            success(target, enabled
-                    ? "<success>An admin changed your <highlight>/msgtoggle</highlight>: you can now receive private messages."
-                    : "<success>An admin changed your <highlight>/msgtoggle</highlight>: you can no longer receive private messages.");
+            success(target, plugin().vanish().canSee(target, sender)
+                            ? "<success><highlight><sender></highlight> changed your <highlight>/msgtoggle</highlight>: you can <state:now:no longer> receive private messages."
+                            : "<success>An admin changed your <highlight>/msgtoggle</highlight>: you can <state:now:no longer> receive private messages.",
+                    playerName("sender", sender),
+                    Formatter.booleanChoice("state", enabled));
     }
 }

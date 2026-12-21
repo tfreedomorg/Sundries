@@ -85,7 +85,7 @@ public abstract class MessageCommand extends SundriesCommand
         if (sender instanceof Player player && target instanceof Player recipient
                 && !plugin().vanish().canSee(player, recipient))
         {
-            sender.sendMessage(PLAYER_NOT_FOUND);
+            msg(sender, PLAYER_NOT_FOUND);
             return;
         }
 

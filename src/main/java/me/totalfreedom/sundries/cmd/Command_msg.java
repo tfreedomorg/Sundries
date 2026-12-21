@@ -29,6 +29,12 @@ public class Command_msg extends MessageCommand
                 ? server().getConsoleSender()
                 : server().getPlayerExact(name);
 
+        if (target == null)
+        {
+            msg(sender, PLAYER_NOT_FOUND);
+            return;
+        }
+
         sendPrivateMessage(sender, target, message);
     }
 }
