@@ -41,6 +41,7 @@ public class Command_ptime extends SundriesCommand
 
     @Callback
     @Subcommand("get")
+    @Permission(permission = "tfm.admin.ptime.others")
     public void getTimeOther(CommandSender sender, Player target)
     {
         getTime(sender, target);
