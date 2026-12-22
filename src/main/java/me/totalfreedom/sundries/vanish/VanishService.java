@@ -12,6 +12,7 @@ import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.server.ServerListPingEvent;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.scheduler.BukkitTask;
 
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
@@ -40,6 +41,9 @@ import me.totalfreedom.totalfreedommod.tablist.TabList;
 public class VanishService extends FreedomService implements IVanishService
 {
     private static final long SAVE_TIMEOUT_MILLIS = 5000L;
+
+    // Read by tf-mixins to find vanished players without depending on Sundries
+    private static final String VANISHED_METADATA = "vanished";
 
     private final MainConfig config;
     private final VanishRepository repository;
@@ -244,6 +248,9 @@ public class VanishService extends FreedomService implements IVanishService
             plugin.joinLeaveMessages().announceQuit(player, onlineByAdmin().get(true), vanishedTag);
 
         vanishedOnline.remove(player.getUniqueId());
+
+        // Bukkit keeps player metadata across relogs, so it would otherwise outlive a lost admin rank
+        player.removeMetadata(VANISHED_METADATA, plugin);
     }
 
     /**
@@ -273,7 +280,7 @@ public class VanishService extends FreedomService implements IVanishService
 
     /**
      * Shows or hides {@code subject} on every other online player's client, and sets whether they
-     * count for sleeping, mob spawning, and collisions.
+     * count for sleeping, mob spawning, and collisions, and sets the {@code vanished} metadata.
      */
     private void applyVisibility(Player subject)
     {
@@ -281,6 +288,11 @@ public class VanishService extends FreedomService implements IVanishService
         subject.setSleepingIgnored(vanished);
         subject.setAffectsSpawning(!vanished);
         subject.setCollidable(!vanished);
+
+        if (vanished)
+            subject.setMetadata(VANISHED_METADATA, new FixedMetadataValue(plugin, true));
+        else
+            subject.removeMetadata(VANISHED_METADATA, plugin);
 
         server.getOnlinePlayers()
               .stream()
