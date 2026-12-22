@@ -284,6 +284,9 @@ public class VanishService extends FreedomService implements IVanishService
      */
     private void applyVisibility(Player subject)
     {
+        // Closed before the vanished flag changes, so tf-mixins counts the close the same way it counted the open
+        subject.closeInventory();
+
         final boolean vanished = isVanished(subject);
         subject.setSleepingIgnored(vanished);
         subject.setAffectsSpawning(!vanished);
