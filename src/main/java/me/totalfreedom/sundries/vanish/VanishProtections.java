@@ -2,6 +2,7 @@ package me.totalfreedom.sundries.vanish;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.block.BlockReceiveGameEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -16,8 +17,8 @@ import me.totalfreedom.totalfreedommod.FreedomService;
 
 /**
  * Keeps a vanished admin from touching the world in ways that would give them away: they pick
- * nothing up, mobs ignore them, nothing hurts them, and projectiles pass through them. They can
- * still hurt others, build, chat, and use blocks as normal.
+ * nothing up, mobs ignore them, nothing hurts them, projectiles pass through them, and sculk
+ * doesn't hear them. They can still hurt others, build, chat, and use blocks as normal.
  */
 public class VanishProtections extends FreedomService
 {
@@ -83,6 +84,17 @@ public class VanishProtections extends FreedomService
     public void onProjectileHit(ProjectileHitEvent event)
     {
         if (event.getHitEntity() instanceof Player player && vanish.isVanished(player))
+            event.setCancelled(true);
+    }
+
+    /**
+     * Covers every vibration a vanished admin causes, such as footsteps or breaking blocks, for
+     * sculk sensors and shriekers as well as wardens and allays.
+     */
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockReceiveGameEvent(BlockReceiveGameEvent event)
+    {
+        if (event.getEntity() instanceof Player player && vanish.isVanished(player))
             event.setCancelled(true);
     }
 }
