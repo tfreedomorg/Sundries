@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 import me.totalfreedom.api.cmd.SourceType;
 import me.totalfreedom.api.cmd.annotation.*;
 import me.totalfreedom.sundries.util.Repair;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 @Command(name = "repair", description = "Repair the item you're holding, or everything you're carrying.", usage = "/repair [hand | all]", aliases = {"fix"})
 @Permission(permission = "tfm.player.repair", source = SourceType.ONLY_IN_GAME)

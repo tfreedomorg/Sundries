@@ -8,7 +8,7 @@ import me.totalfreedom.api.player.IPlayerData;
 import org.bukkit.entity.Player;
 
 import me.totalfreedom.sundries.home.HomeService;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 public abstract class HomeCommand extends SundriesCommand
 {

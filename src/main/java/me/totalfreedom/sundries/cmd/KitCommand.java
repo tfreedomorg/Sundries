@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 
 import me.totalfreedom.sundries.kit.Kit;
 import me.totalfreedom.sundries.kit.KitService;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 public abstract class KitCommand extends SundriesCommand
 {

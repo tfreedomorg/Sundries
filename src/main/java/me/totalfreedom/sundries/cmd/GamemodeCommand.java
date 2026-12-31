@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 public abstract class GamemodeCommand extends SundriesCommand
 {

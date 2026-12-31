@@ -7,7 +7,8 @@ import org.bukkit.command.CommandSender;
 
 import me.totalfreedom.api.cmd.annotation.*;
 import me.totalfreedom.api.cmd.SourceType;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
+import me.totalfreedom.api.util.PlayerMatch;
 
 @Command(name = "msg", description = "Send a private message to someone.", usage = "/msg <player> <message>", aliases = {"tell", "t", "w", "m", "pm", "whisper"})
 @Permission(permission = "tfm.player.msg", source = SourceType.BOTH)
@@ -27,7 +28,7 @@ public class Command_msg extends MessageCommand
     {
         final CommandSender target = name.equalsIgnoreCase("console")
                 ? server().getConsoleSender()
-                : server().getPlayerExact(name);
+                : PlayerMatch.find(plugin().vanish(), sender, name).orElse(null);
 
         if (target == null)
         {

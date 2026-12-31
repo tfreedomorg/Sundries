@@ -28,7 +28,7 @@ public class Command_enderchest extends InventoryCommand
 
     @Callback
     @Permission(permission = "tfm.admin.enderchest.others", source = SourceType.ONLY_IN_GAME)
-    public void openOther(Player sender, String target)
+    public void openOther(Player sender, @Resolve("PlayerName") String target)
     {
         runOpenInv(sender, "openender", target);
     }

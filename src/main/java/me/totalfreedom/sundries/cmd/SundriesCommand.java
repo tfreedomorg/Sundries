@@ -22,7 +22,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import me.totalfreedom.api.cmd.FCommand;
 import me.totalfreedom.api.framework.IServiceManager;
 import me.totalfreedom.sundries.Sundries;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 public abstract class SundriesCommand extends FCommand
 {

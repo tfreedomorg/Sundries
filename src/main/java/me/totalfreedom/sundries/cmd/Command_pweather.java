@@ -11,7 +11,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import me.totalfreedom.api.cmd.annotation.*;
 import me.totalfreedom.api.cmd.SourceType;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 @Command(name = "pweather", description = "Adjust a player's client weather.", usage = "/pweather <get | reset | weather> [player]", aliases = {"playerweather"})
 @Permission(permission = "tfm.player.pweather", source = SourceType.ONLY_IN_GAME)

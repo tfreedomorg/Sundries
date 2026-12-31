@@ -10,7 +10,7 @@ import me.totalfreedom.api.cmd.annotation.*;
 import me.totalfreedom.sundries.teleport.TeleportRequest;
 import me.totalfreedom.sundries.teleport.TeleportRequestService;
 import me.totalfreedom.sundries.teleport.TeleportService;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 @Command(name = "tpaccept", description = "Accept a teleport request.", usage = "/tpaccept [player]", aliases = {"tpyes"})
 @Permission(permission = "tfm.player.tpaccept", source = SourceType.ONLY_IN_GAME)

@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 
 import me.totalfreedom.sundries.warp.Warp;
 import me.totalfreedom.sundries.warp.WarpService;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 public abstract class WarpCommand extends SundriesCommand
 {

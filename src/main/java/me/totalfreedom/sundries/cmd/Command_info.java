@@ -6,7 +6,7 @@ import org.bukkit.command.CommandSender;
 
 import me.totalfreedom.api.cmd.SourceType;
 import me.totalfreedom.api.cmd.annotation.*;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 @Command(name = "info", description = "Shows information about the server.", usage = "/info [page]")
 @Permission(permission = "tfm.server.info", source = SourceType.BOTH)

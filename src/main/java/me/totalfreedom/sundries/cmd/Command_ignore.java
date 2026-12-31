@@ -47,7 +47,7 @@ public class Command_ignore extends SundriesCommand
     }
 
     @Callback
-    public void toggle(Player sender, String name)
+    public void toggle(Player sender, @Resolve("PlayerName") String name)
     {
         Optional.ofNullable(plugin().players().getData(name))
                 .ifPresentOrElse(data -> toggle(sender, data),

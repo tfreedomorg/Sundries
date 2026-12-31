@@ -11,6 +11,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import me.totalfreedom.api.cmd.annotation.*;
 import me.totalfreedom.api.cmd.SourceType;
+import me.totalfreedom.api.util.PlayerMatch;
 
 @Command(name = "gamemode", description = "Choose your own gamemode.", usage = "/gamemode <mode> [-a | player]", aliases = {"gm"})
 @Permission(permission = "tfm.player.gamemode")
@@ -70,7 +71,7 @@ public class Command_gamemode extends GamemodeCommand
             return;
         }
 
-        final Player target = server().getPlayerExact(targetName);
+        final Player target = PlayerMatch.find(plugin().vanish(), sender, targetName).orElse(null);
         if (target == null)
         {
             msg(sender, PLAYER_NOT_FOUND);

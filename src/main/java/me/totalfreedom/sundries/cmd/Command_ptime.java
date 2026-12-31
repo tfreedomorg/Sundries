@@ -10,7 +10,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import me.totalfreedom.api.cmd.annotation.*;
 import me.totalfreedom.api.cmd.SourceType;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 @Command(name = "ptime", description = "Adjust player's client time.", usage = "/ptime <get | reset | time> [player]", aliases = {"playertime"})
 @Permission(permission = "tfm.player.ptime", source = SourceType.ONLY_IN_GAME)

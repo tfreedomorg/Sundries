@@ -14,7 +14,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import me.totalfreedom.api.cmd.SourceType;
 import me.totalfreedom.api.cmd.annotation.*;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 @Command(name = "item", description = "Gives you an item.", usage = "/item <item> [amount]", aliases = {"i"})
 @Permission(permission = "tfm.player.item", source = SourceType.ONLY_IN_GAME)

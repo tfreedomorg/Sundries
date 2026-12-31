@@ -18,7 +18,7 @@ public class Command_invsee extends InventoryCommand
     }
 
     @Callback
-    public void open(Player sender, String target)
+    public void open(Player sender, @Resolve("PlayerName") String target)
     {
         runOpenInv(sender, "openinv", target);
     }

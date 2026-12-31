@@ -9,7 +9,7 @@ import me.totalfreedom.api.cmd.SourceType;
 import me.totalfreedom.api.cmd.annotation.*;
 import me.totalfreedom.sundries.teleport.TeleportRequest;
 import me.totalfreedom.sundries.teleport.TeleportRequestService;
-import me.totalfreedom.totalfreedommod.cmd.internal.FuzzyMatch;
+import me.totalfreedom.api.util.FuzzyMatch;
 
 @Command(name = "tpdeny", description = "Deny a teleport request.", usage = "/tpdeny [player]", aliases = {"tpno"})
 @Permission(permission = "tfm.player.tpdeny", source = SourceType.ONLY_IN_GAME)
