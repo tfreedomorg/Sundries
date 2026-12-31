@@ -145,7 +145,7 @@ public class VanishNametags extends FreedomService
                 shown.color(),
                 OptionData.NONE));
 
-        PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, new WrapperPlayServerTeams(teamName(subjectId), mode, info, entries));
+        PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, new WrapperPlayServerTeams(teamName(subjectId), mode, info.orElse(null), entries));
     }
 
     /**
